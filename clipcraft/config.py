@@ -198,6 +198,30 @@ def resolve_language(value: str | None) -> str | None:
     return _NAME_TO_CODE.get(key)
 
 
+def language_from_instruction(text: str | None) -> str | None:
+    """Find the target language the user literally typed ("in Telugu", "to tamil").
+
+    The planner model is the only other source of the target and it can
+    return the wrong one, so a language named in the prompt wins. Tolerates
+    small typos ("telug"). The last "in/into/to <language>" mention is used.
+    """
+    import difflib
+    import re
+
+    if not text:
+        return None
+    names = {a: c for c, aliases in LANGUAGE_NAMES.items()
+             for a in aliases if len(a) >= 4}
+    found = None
+    for word in re.findall(r"\b(?:in|into|to|towards)\s+([a-zA-Z]+)", text.lower()):
+        code = resolve_language(word) if len(word) >= 4 else None
+        if not code and len(word) >= 4:
+            close = difflib.get_close_matches(word, list(names), n=1, cutoff=0.8)
+            code = names[close[0]] if close else None
+        found = code or found
+    return found
+
+
 def to_dub_code(code: str) -> str:
     """Canonical code -> Dubbing API code (Odia is the only difference)."""
     return "or-IN" if code == "od-IN" else code
