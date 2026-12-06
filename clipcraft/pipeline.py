@@ -350,8 +350,8 @@ def run(source: str | Path, instruction: str, *,
                         log.warning("Sarvam Dub failed: %s", exc)
                         if dub_engine == "sarvam":
                             raise
-                        result.notes.append(f"Sarvam Dub unavailable ({exc}); used local TTS.")
-                        yield Event("dub", "info", "Sarvam Dub unavailable, falling back to TTS")
+                        result.notes.append(f"Sarvam Dub unavailable ({exc}); used Sarvam text-to-speech (Bulbul) instead.")
+                        yield Event("dub", "info", "Sarvam Dub unavailable, falling back to Sarvam text-to-speech")
 
                 if dubbed is None:
                     if transcript is None:
