@@ -230,6 +230,17 @@ def _normalise(raw: dict, instruction: str) -> Plan:
     target = config.resolve_language(raw.get("target_language"))
     unsupported = raw.get("unsupported_language") or None
 
+    # What the user typed beats what the planner model guessed.
+    typed = config.language_from_instruction(instruction)
+    if typed and typed != target:
+        log.info("target language %s from instruction overrides planner's %s",
+                 typed, target)
+        target = typed
+        unsupported = None
+        for op in ops:
+            if op["op"] == "dub":
+                op["args"]["target_language_code"] = typed
+
     # Pull the language off the dub op if the model only put it there.
     for op in ops:
         if op["op"] == "dub":
