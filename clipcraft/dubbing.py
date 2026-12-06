@@ -128,7 +128,17 @@ def dub_with_sarvam(path: Path, target: str, workdir: Path, *,
     _upload(upload_url, path)
 
     say("Starting dub")
-    sarvam.retry(client.dubbing.start, job_id=job_id)
+    try:
+        sarvam.retry(client.dubbing.start, job_id=job_id)
+    except Exception as exc:  # noqa: BLE001
+        # The API accepts the start request but answers with
+        # {project_id, task_submitted: True}; the SDK's DubbingStartResponse
+        # model requires job_id and raises a validation error on a call that
+        # actually succeeded. Keep going and let status polling confirm it.
+        if "DubbingStartResponse" in str(exc) and "task_submitted" in str(exc):
+            log.warning("dubbing.start response failed SDK validation; continuing: %s", exc)
+        else:
+            raise
 
     deadline = time.time() + config.DUB_TIMEOUT_SECONDS
     last_label = ""

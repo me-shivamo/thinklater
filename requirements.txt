@@ -1,4 +1,4 @@
-sarvamai>=0.1.30
+sarvamai>=0.1.31
 python-telegram-bot[job-queue]>=22.8
 yt-dlp>=2026.7.4
 requests>=2.32
